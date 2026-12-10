@@ -1,0 +1,39 @@
+[package]
+name = "qoo"
+version = "0.3.0"
+edition = "2021"
+description = "Crews, missions, MCP collaboration and a shared mission feed for herdr agents"
+license = "MIT"
+
+[dependencies]
+anstream = "1"
+anstyle = "1"
+anyhow = "1"
+chrono = { version = "0.4", features = ["serde"] }
+clap = { version = "4", features = ["derive", "env"] }
+clap_complete = "4"
+# =7.1.4: later 7.x pull crossterm 0.29; 7.1.4 de-dupes with our crossterm 0.28.
+comfy-table = { version = "=7.1.4", features = ["custom_styling"] }
+dialoguer = { version = "0.11", default-features = false, features = ["fuzzy-select"] }
+dirs = "5"
+crossterm = "0.28"
+hex = "0.4"
+rusqlite = { version = "0.32", features = ["bundled"] }
+pulldown-cmark = "0.12"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+ratatui = "0.29"
+rust-i18n = "3"
+sha2 = "0.10"
+shell-words = "1"
+strsim = "0.11"
+thiserror = "2"
+tokio = { version = "1", features = ["full"] }
+tui-textarea = "0.7"
+toml = "0.8"
+toml_edit = "0.22"
+unicode-width = "0.2"
+uuid = { version = "1", features = ["v4", "serde"] }
+
+[dev-dependencies]
+tempfile = "3"

@@ -1,0 +1,76 @@
+id = "calebklc.qoo"
+name = "Qoo"
+version = "0.3.0"
+min_herdr_version = "0.9.5"
+description = "Crews, missions, MCP collaboration and a shared mission feed for herdr agents"
+platforms = ["linux", "macos"]
+
+[[build]]
+command = ["cargo", "build", "--release", "--locked"]
+
+[[startup]]
+command = ["sh", "bin/qoo.sh", "hook", "startup"]
+
+[[events]]
+on = "pane.agent_status_changed"
+command = ["sh", "bin/qoo.sh", "hook", "event"]
+
+[[events]]
+on = "pane.exited"
+command = ["sh", "bin/qoo.sh", "hook", "event"]
+
+[[events]]
+on = "pane.closed"
+command = ["sh", "bin/qoo.sh", "hook", "event"]
+
+[[actions]]
+id = "new-mission"
+title = "Qoo: New mission"
+contexts = ["workspace"]
+command = ["sh", "bin/qoo.sh", "action", "new-mission"]
+
+[[actions]]
+id = "open-feed"
+title = "Qoo: Open mission feed"
+contexts = ["workspace"]
+command = ["sh", "bin/qoo.sh", "action", "open-feed"]
+
+[[actions]]
+id = "doctor"
+title = "Qoo: Doctor"
+contexts = ["workspace"]
+command = ["sh", "bin/qoo.sh", "action", "doctor"]
+
+[[actions]]
+id = "settings"
+title = "Qoo: MCP / Skills / Settings"
+contexts = ["workspace"]
+command = ["sh", "bin/qoo.sh", "action", "settings"]
+
+[[panes]]
+id = "launch"
+title = "New mission"
+placement = "popup"
+width = "80%"
+height = "80%"
+command = ["sh", "bin/qoo.sh", "tui", "launch"]
+
+[[panes]]
+id = "feed"
+title = "Mission feed"
+placement = "split"
+command = ["sh", "bin/qoo.sh", "tui", "feed"]
+
+[[panes]]
+id = "doctor"
+title = "Qoo doctor"
+placement = "popup"
+width = "80%"
+height = "80%"
+command = ["sh", "bin/qoo.sh", "tui", "doctor"]
+
+[[panes]]
+id = "settings"
+title = "Qoo settings"
+placement = "zoomed"
+command = ["sh", "bin/qoo.sh", "tui", "settings"]

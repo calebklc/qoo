@@ -1,0 +1,10 @@
+/target
+/web/node_modules
+/web/dist/*
+!/web/dist/.gitkeep
+*.db
+*.db-shm
+*.db-wal
+.env
+.DS_Store
+.agents/plans

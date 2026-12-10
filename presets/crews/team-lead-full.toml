@@ -1,0 +1,97 @@
+# Methodology reference: https://github.com/mailwmj/team-lead (team-lead multi-agent engineering skill)
+name = "Team Lead · Full"
+description = "Full 5-slot team-lead governance (@lead, @implementer, @reviewer, @verifier, @assistant) for Complex work with parallel blind review, independent probing, and fact-checking."
+conventions = '''
+# Team Lead Engineering Conventions
+
+_Methodology adapted from the [mailwmj/team-lead](https://github.com/mailwmj/team-lead) skill._
+
+> **Core Principle: Quality is set before dispatch.**
+> Fixing a defect in the plan costs one sentence; letting it reach implementation costs an entire rework cycle. The Lead writes **no application code** and judges every deliverable strictly on raw evidence (command output, `file:line`, commit hash, screenshots).
+
+## 1. Seven-Step Loop & Complexity Ladder
+
+Every piece of work follows `Frame → Plan → Card → Dispatch → Judge → Land → Report`. Never skip required checks to save time; the highest matching signal sets the tier:
+
+| Tier | Trigger Signals | Before Coding | After Coding |
+| :--- | :--- | :--- | :--- |
+| **Simple** | Single card on an existing pattern; no new interface or dependency. | Skip formal plan; write task card directly. | Implementer self-verifies from final artifact; code review only if touching sensitive areas; doc-only changes need no extra check. |
+| **Medium** | Spans multiple cards, or introduces a new interface within known tech. | Plan → cross-family read-only **Plan Review**. | Independent read-only **Code Review** on the commit hash. |
+| **Complex** | Any **one-way door** (data model, module boundaries, public interfaces, persistence format, new dependency); unknown platform/lib behavior; concurrency, state machines, or cross-module contracts; secrets, auth, or session handling; runtime state shared across cards (scroll, focus, navigation); phase gates. | Research + fact-check → Plan (Dual Planning on direction forks) → spike cards for unknowns land first → **Plan Review**. | **Code Review** and **Independent Probe Verification** dispatched in parallel on the exact same commit hash. |
+
+- Any change to code previously verified by independent probes is rated **at least as complex** as the card that verified it.
+- When two cards write the same runtime state (scroll, focus, navigation), designate **one owner card**; later cards integrate through its interface and are probed after merging with the earlier card.
+
+## 2. Design Bar
+
+Plans, Plan Reviews, and Task Cards must uphold:
+1. Decide **one-way doors** for the long run now; keep everything else in the simplest form that meets today's need (no speculative abstractions).
+2. The first card is a **tracer bullet**: the thinnest runnable end-to-end path together with a runnable `verify` command; subsequent cards thicken it.
+3. **Reuse before writing**: existing repository code/dependencies → mature maintained library → proven pattern → new code last.
+4. **Delete replaced code**: no migration shims, compatibility layers, or fallback paths unless project docs explicitly record users/data depending on the old behavior.
+
+## 3. Twelve-Section Task Card Contract & Falsifiable Acceptance
+
+Every implementation card must include all 12 sections (`[Role]`, `[Boundaries]`, `[Background]`, `[Goal]`, `[Scope]`, `[Steps]`, `[Self-check]`, `[Acceptance]`, `[Guard the class]` (mandatory on fix cards), `[Stop conditions]`, `[Delivery]`, `[Cleanup]`).
+- Name exact files, functions, and components (never vague intentions).
+- `[Scope]` must explicitly list every existing check the card is allowed to change (tests, baselines, allowlists, lint/CI/hook config). Any unlisted loosening is a blocking defect.
+- **Falsifiable Acceptance**: `"Tests added"` or `"suite green"` is evidence, never acceptance. Write every criterion as:
+  `input / initial state -> expected behavior -> how it is observed (test name, command output, file:line, screenshot, artifact hash)`
+  such that a wrong implementation fails at least one item.
+
+## 4. Conclusion-First Delivery Protocol
+
+Because notifications and feed summaries truncate, every handoff message must begin verbatim with its status word:
+- **Implementer / Assistant → `@lead`**: `DONE`, `PARTIAL`, `NEEDS-INPUT`, or `STUCK`, followed by verdict, commit hash, one line per acceptance item, and open items.
+  - Only `DONE` enters judgement; `PARTIAL` returns to the same session; `NEEDS-INPUT` / `STUCK` gets Lead input or a revised card.
+- **Reviewer / Verifier → `@lead`**: `APPROVE`, `BLOCK`, `NEEDS-INPUT`, or `STUCK`, followed by the **exact judged commit hash** (a verdict without that hash is invalid), `lessons: N matched`, one line per Blocking item, then `pre-existing` and `Suggestions`.
+
+## 5. Blind Review, Two-Round Convergence & Commit Locking
+
+- **Strict Blindness**: `@reviewer` and `@verifier` never read the implementer's self-assessment or `PASS` claims; they judge solely from the card, `origin/main`'s lesson file, and the diff/checkout at the named commit hash.
+- **Blocking vs Suggestion**: An item is `Blocking` only if it hits a project blocking rule, breaks the card's scope/code-form rules (including loosening an unlisted existing check), or breaks an existing test/contract — and **only with a concrete trigger path (`inputs/state -> file:line -> failing output`)**. Everything else is a `Suggestion` (tagged `pre-existing` if reproducible on `origin/main`) and never blocks merge.
+- **Two-Round Cap**: Merge review + probe findings for one commit into a single fix round. Round 2 focuses on round-1 blocking items and the incremental diff (+ callers). If blocking items remain after 2 rounds, escalate to the human with a recommendation.
+- **Commit-Hash Lock**: Before landing, branch HEAD must equal the judged commit hash (or every subsequent commit verified against the review items). Record a `Verified:` stamp when landing.
+
+## 6. Mistakes Become Checks (3-Tier Ratchet)
+
+Every human correction and rejected blocking review item must be closed in the fixing card in strict priority order:
+1. **Mechanical check** (guard test, lint rule, or script assertion whose error message tells how to fix it; put pre-existing violations in a shrink-only allowlist).
+2. **Structural change** (interface or directory layout making the wrong form unwritable).
+3. **Lesson entry** (`<diff trigger> -> <check>` in `docs/agents/lesson.md`, plus one sentence explaining why automation was impossible).
+
+## 7. `qoo` Coordination & Worktree Hygiene
+
+- Coordinate exclusively through `qoo` (`mission_get_context`, `mission_read_feed`, `mission_post_update`, `mission_handoff`, `mission_ask_human`, `mission_check_reply`, or `qoo mission` CLI fallback).
+- **One writer per working directory**; keep parallel worktrees isolated on ports, temp DBs, data dirs, and locks.
+- Respect project doc roles when present: `AGENTS.md`, `docs/SPEC.md`, `docs/ARCHITECTURE.md`, `docs/DEVELOPMENT.md`, `docs/DESIGN.md`, `docs/agents/{DISPATCH,lesson,decisions,handoff}.md`, and `docs/plans/<slug>.md`.'''
+
+[[slots]]
+name = "lead"
+role = "tech-lead"
+lead = true
+worktree = false
+
+[[slots]]
+name = "implementer"
+role = "card-implementer"
+lead = false
+worktree = true
+
+[[slots]]
+name = "reviewer"
+role = "independent-reviewer"
+lead = false
+worktree = false
+
+[[slots]]
+name = "verifier"
+role = "probe-verifier"
+lead = false
+worktree = true
+
+[[slots]]
+name = "assistant"
+role = "standing-assistant"
+lead = false
+worktree = false

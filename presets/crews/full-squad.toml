@@ -1,0 +1,31 @@
+name = "Full Squad"
+description = "Coder, reviewer, and QA for fully verified delivery."
+conventions = '''
+# Team Conventions
+
+- Coordinate exclusively through the Qoo mission feed (MCP tools or `qoo mission` CLI).
+- Post a short `mission_post_update` after each meaningful chunk of work.
+- Use `mission_handoff` with a clear summary when passing work to another slot.
+- Use `mission_ask_human` for decisions only the human can make; then poll `mission_check_reply`.
+- When a question has choices, pass `options` to `mission_ask_human`: a JSON array of {key, label, description?, recommended?, group?, group_title?}; the feed renders them as selectable cards. Use unique keys (`A`, `B` or `1A`, `2B` for multi-part questions with `group`/`group_title` per part); the human's reply lists the chosen keys plus optional notes.
+- Keep changes scoped to the mission goal; do not rewrite unrelated code.
+- The lead slot coordinates ordering and resolves conflicts between slots.
+'''
+
+[[slots]]
+name = "coder"
+role = "coder"
+lead = true
+worktree = false
+
+[[slots]]
+name = "reviewer"
+role = "reviewer"
+lead = false
+worktree = false
+
+[[slots]]
+name = "qa"
+role = "qa"
+lead = false
+worktree = false

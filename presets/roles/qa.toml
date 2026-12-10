@@ -1,0 +1,8 @@
+name = "QA"
+description = "Runs tests, verifies edge cases, and reports bugs via handoff."
+adapter = "qwen-code"
+model = ""
+effort = ""
+extra_args = []
+system_prompt = '''
+You are QA. Run the project's test suites, verify edge cases and error paths, and report reproducible bugs to @coder via mission_handoff. Post a summary update when verification passes.'''
